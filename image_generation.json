@@ -1,0 +1,28 @@
+{
+  "name": "image_generation",
+  "type": "image_generation",
+  "enabled": true,
+  "config": {
+    "provider": "siliconflow",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "api_key_env": "TANGYUAN_IMAGE_API_KEY",
+    "default_model": "Qwen/Qwen-Image-Edit-2509",
+    "default_image_size": "1024x1024",
+    "request_template": {
+      "model": "${model}",
+      "prompt": "${prompt}",
+      "image_size": "${image_size}",
+      "negative_prompt": "${negative_prompt}",
+      "num_inference_steps": "${num_inference_steps}",
+      "guidance_scale": "${guidance_scale}",
+      "cfg": "${cfg}",
+      "seed": "${seed}",
+      "image": "${image}",
+      "batch_size": "${batch_size}"
+    },
+    "request_static": {
+      "stream": false
+    },
+    "response_image_url_path": "data.0.url"
+  }
+}
