@@ -10,6 +10,7 @@
 |---|---|---|
 | `image_generation.json` | SiliconFlow 图片生成（flat body） | ✅ 默认 |
 | `image_generation_dashscope.json` | 阿里百炼 / DashScope（nested OpenAI chat body） | 默认禁用，需 `enabled: true` 才用 |
+| `image_generation_minimax.json` | MiniMax（`/v1/image_generation`，`aspect_ratio` / `n` / `data.image_urls` 数组响应） | 默认禁用，需 `enabled: true` 才用 |
 
 ## 安装示例
 
@@ -21,6 +22,11 @@ tangyuanai plugin install image_generation
 export DASHSCOPE_WORKSPACE_ID=ws-12345
 export DASHSCOPE_API_KEY=sk-xxx
 tangyuanai plugin install image_generation_dashscope
+
+# MiniMax 版（需 MINIMAX_API_KEY）
+export MINIMAX_API_KEY=eyJhbGciOiJIUzI1NiJ9.xxx
+tangyuanai plugin install image_generation_minimax
+tangyuanai image-gen "a man at venice beach" --feature image_generation_minimax --aspect-ratio 16:9 --n 3 --download
 
 # 列出已装
 tangyuanai plugin list
