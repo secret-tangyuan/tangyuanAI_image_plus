@@ -4,7 +4,7 @@
   "enabled": true,
   "config": {
     "provider": "siliconflow",
-    "api_base": "https://api.siliconflow.cn/v1",
+    "api_base": "https://api.siliconflow.cn/v1/images/generations",
     "api_key_env": "TANGYUAN_IMAGE_API_KEY",
     "default_model": "Qwen/Qwen-Image-Edit-2509",
     "default_image_size": "1024x1024",

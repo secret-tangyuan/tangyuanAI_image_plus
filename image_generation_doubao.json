@@ -1,0 +1,24 @@
+{
+  "name": "image_generation_doubao",
+  "type": "image_generation",
+  "enabled": false,
+  "config": {
+    "provider": "doubao",
+    "api_base": "https://ark.cn-beijing.volces.com/api/v3/images/generations",
+    "api_key_env": "ARK_API_KEY",
+    "default_model": "doubao-seedream-4-0-250828",
+    "request_template": {
+      "model": "${model}",
+      "prompt": "${prompt}",
+      "image": "${image}",
+      "size": "${image_size}",
+      "seed": "${seed}",
+      "sequential_image_generation": "${sequential_image_generation}",
+      "guidance_scale": "${guidance_scale}",
+      "output_format": "${output_format}",
+      "response_format": "${response_format}",
+      "watermark": "${watermark}"
+    },
+    "response_image_url_path": "data.0.url"
+  }
+}
