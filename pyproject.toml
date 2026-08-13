@@ -25,7 +25,9 @@ classifiers = [
 ]
 dependencies = [
     # 核心框架（插件需要通过它做跨包 import：config / http_utils / logging_config / errors）
-    "tangyuanAI @ git+https://github.com/secret-tangyuan/tangyuanAI.git@main",
+    # 核心包走 PyPI（tangyuanai 已在 PyPI 发布），不上 git URL —— 避免 uv/pip 解析时
+    # 与主仓 editable install 冲突。
+    "tangyuanai>=1.0.0",
     # ImageGen 核心
     "httpx>=0.27",
     "pydantic>=2.6",
