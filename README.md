@@ -1,53 +1,106 @@
-# tangyuanAI Image Generation Plugins
+# tangyuanAI Image Generation Plugin
 
-中央 plugin config 仓库 — `tangyuanai plugin install <name>` 从这里下载 config 到本地 `tangyuanai.config.json`。
+[tangyuanAI](https://github.com/secret-tangyuan/tangyuanAI) 的图片生成插件包。
 
-## 文件命名 = plugin name
+提供：
+- **config-driven provider 路由**：用 `tangyuanai.config.json` 描述厂商方言（`request_template` + `response_image_url_path`）
+- **内置模板**：SiliconFlow / DashScope / MiniMax / 火山引擎豆包
+- **本地下载**：URL → 本地路径
+- **OpenAI 兼容**：所有 provider 走同一个 `HttpJsonImageProvider`，只是模板不同
 
-每个 `.json` 文件 = 一个 plugin：
-
-| 文件 | 说明 | 状态 |
-|---|---|---|
-| `image_generation.json` | SiliconFlow 图片生成（flat body） | ✅ 默认 |
-| `image_generation_dashscope.json` | 阿里百炼 / DashScope（nested OpenAI chat body） | 默认禁用，需 `enabled: true` 才用 |
-| `image_generation_minimax.json` | MiniMax（`/v1/image_generation`，`aspect_ratio` / `n` / `data.image_urls` 数组响应） | 默认禁用，需 `enabled: true` 才用 |
-| `image_generation_doubao.json` | 火山引擎豆包 Seedream（OpenAI images 兼容，`data[].url`） | 默认禁用，需 `enabled: true` 才用 |
-
-## 安装示例
+## 安装
 
 ```bash
-# 安装 SiliconFlow 版（默认启用）
-tangyuanai plugin install image_generation
-
-# 启用 DashScope 版（需先设 DASHSCOPE_WORKSPACE_ID + DASHSCOPE_API_KEY）
-export DASHSCOPE_WORKSPACE_ID=ws-12345
-export DASHSCOPE_API_KEY=sk-xxx
-tangyuanai plugin install image_generation_dashscope
-
-# MiniMax 版（需 MINIMAX_API_KEY）
-export MINIMAX_API_KEY=eyJhbGciOiJIUzI1NiJ9.xxx
-tangyuanai plugin install image_generation_minimax
-tangyuanai image-gen "a man at venice beach" --feature image_generation_minimax --download
-
-# 豆包版（需 ARK_API_KEY，火山引擎方舟）
-export ARK_API_KEY=xxx
-tangyuanai plugin install image_generation_doubao
-tangyuanai image-gen "夕阳下的雪山" --feature image_generation_doubao --download
-
-# 列出已装
-tangyuanai plugin list
+pip install tangyuanAI
+pip install tangyuanai-image-plus
 ```
 
-## 添加新 plugin
+或一次性：
 
-1. 复制任一现有 `.json` 改 `name` / `provider` / `request_template` / `response_image_url_path` / `api_key_env`
-2. 提交 PR
-3. 合并后用户 `tangyuanai plugin install <your_plugin_name>` 即可用
+```bash
+pip install "tangyuanAI[all]"
+```
 
-## Schema 关键字段
+## 使用
 
-- `config.request_template`：JSON 模板，`${var}` 占位符会从 `tangyuanai.image_generate(prompt=..., ...)` 替换；值为 null 的字段会被剔除
-- `config.response_image_url_path`：JSON path 表达式，从响应里抽图片 URL（`data.0.url` / `output.choices.0.message.content.0.image` 等）
-- `config.request_static`：每次请求都带的静态字段（不被模板覆盖）
-- `config.api_key_env`：env 变量名（key 从 env 读，不写明文）
-- `config.api_base`：**完整端点 URL（含路径）**，如 `https://api.siliconflow.cn/v1/images/generations`（不是只到 `/v1`）；支持 `${env:VAR}` 占位符（动态子域）
+### 1. 准备 API Key
+
+```bash
+# SiliconFlow（默认模板 image_generation 用这个）
+export TANGYUAN_IMAGE_API_KEY=sk-xxx
+
+# 阿里百炼 DashScope
+export DASHSCOPE_WORKSPACE_ID=ws-12345
+export DASHSCOPE_API_KEY=sk-xxx
+
+# MiniMax
+export MINIMAX_API_KEY=eyJhbGciOiJIUzI1NiJ9.xxx
+
+# 火山引擎方舟（豆包）
+export ARK_API_KEY=xxx
+```
+
+### 2. 写 `tangyuanai.config.json`
+
+复制任一内置模板：
+
+```bash
+tangyuanai plugin install image_generation
+# 自动把 image_generation.json 合并到 tangyuanai.config.json
+```
+
+或自己写：
+
+```json
+{
+  "features": [
+    {
+      "name": "image_generation",
+      "type": "image_generation",
+      "enabled": true,
+      "config": {
+        "provider": "siliconflow",
+        "api_base": "https://api.siliconflow.cn/v1/images/generations",
+        "api_key_env": "TANGYUAN_IMAGE_API_KEY",
+        "default_model": "Qwen/Qwen-Image-Edit-2509",
+        "request_template": {
+          "model": "${model}",
+          "prompt": "${prompt}",
+          "image_size": "${image_size}"
+        },
+        "response_image_url_path": "data.0.url"
+      }
+    }
+  ]
+}
+```
+
+### 3. 生成图片
+
+```python
+from tangyuanAI.imaging import ImageGenerator
+
+gen = ImageGenerator()  # 默认读 ./tangyuanai.config.json
+urls = gen.generate(prompt="a man at venice beach", model="Qwen/Qwen-Image-Edit-2509")
+for u in urls:
+    print(u)
+```
+
+或 CLI：
+
+```bash
+tangyuanai image-gen "a man at venice beach" --download
+```
+
+## 内置模板
+
+| 模板 | 厂商 | api_base | 默认模型 |
+|---|---|---|---|
+| `image_generation` | SiliconFlow | `https://api.siliconflow.cn/v1/images/generations` | `Qwen/Qwen-Image-Edit-2509` |
+| `image_generation_dashscope` | 阿里百炼 | `https://<workspace>.cn-beijing.maas.aliyuncs.com/.../generation` | `qwen-image-3.0-pro` |
+| `image_generation_minimax` | MiniMax | `https://api.minimaxi.com/v1/image_generation` | `image-01` |
+| `image_generation_doubao` | 火山引擎豆包 | `https://ark.cn-beijing.volces.com/api/v3/images/generations` | `doubao-seedream-4-0-250828` |
+
+## 协议
+
+Apache License 2.0

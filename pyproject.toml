@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tangyuanai-image-plus"
+version = "1.1.0"
+description = "Image Generation plugin for tangyuanAI (config-driven provider routing: SiliconFlow / DashScope / MiniMax / Doubao)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Secret Tangyuan" }]
+keywords = ["image-generation", "ai-image", "siliconflow", "dashscope", "minimax", "doubao", "volcengine", "tangyuanai", "plugin"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # 核心框架（插件需要通过它做跨包 import：config / http_utils / logging_config / errors）
+    "tangyuanAI @ git+https://github.com/secret-tangyuan/tangyuanAI.git@main",
+    # ImageGen 核心
+    "httpx>=0.27",
+    "pydantic>=2.6",
+    "loguru>=0.7.3",
+    "pyyaml>=6.0",
+]
+
+[project.entry-points."tangyuanai.plugins"]
+# entry point 名 = PLUGIN_NAME；模块路径 = 本包 __init__.py
+image = "tangyuanAI_image_plus"
+
+[project.urls]
+Homepage = "https://github.com/secret-tangyuan/tangyuanAI"
+Repository = "https://github.com/secret-tangyuan/tangyuanAI_image_plus.git"
+Issues = "https://github.com/secret-tangyuan/tangyuanAI/issues"
+
+[tool.setuptools]
+packages = ["tangyuanAI_image_plus"]
+include-package-data = true
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

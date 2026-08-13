@@ -1,0 +1,17 @@
+# Build artifacts
+*.egg-info/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# uv
+.venv/
+uv.lock
+
+# tangyuanAI runtime artifacts
+.tangyuanAI_kbs/
+.tangyuanAI_sessions.db
+logs/
